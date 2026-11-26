@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WhatsApp Chat — Jessica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        /* Фирменный фон WhatsApp */
+        .wa-wallpaper {
+            background-color: #EFEAE2;
+            background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D6CFC2' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.55'%3E%3Ccircle cx='24' cy='24' r='10'/%3E%3Cpath d='M20 22h.01M28 22h.01M20 27c1.5 2 6.5 2 8 0'/%3E%3Crect x='66' y='14' width='22' height='16' rx='4'/%3E%3Cpath d='M71 30l-4 5v-5'/%3E%3Cpath d='M122 16l4 8 9 1-6.5 6 1.5 9-8-4.5-8 4.5 1.5-9-6.5-6 9-1z'/%3E%3Cpath d='M18 76c0-6 10-6 10 0 0 6-10 12-10 12s-10-6-10-12c0-6 10-6 10 0z' transform='translate(8 0)'/%3E%3Crect x='62' y='66' width='26' height='18' rx='3'/%3E%3Ccircle cx='75' cy='75' r='4'/%3E%3Cpath d='M118 74a11 11 0 1 1 22 0c0 6-11 14-11 14s-11-8-11-14z'/%3E%3Ccircle cx='129' cy='73' r='3'/%3E%3Cpath d='M16 128h20v14H16z'/%3E%3Cpath d='M22 128v-4a4 4 0 0 1 8 0v4'/%3E%3Cpath d='M70 124l18-6-5 19-4-7z'/%3E%3Ccircle cx='126' cy='132' r='11'/%3E%3Cpath d='M126 126v6l4 2'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 160px 160px;
+        }
+        /* Быстрое и плавное появление сообщений */
+        @keyframes msgPop {
+            0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .msg-animate {
+            animation: msgPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* Эффект нажатия на видео в авто-лупе */
+        @keyframes tapPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .tap-animate {
+            animation: tapPulse 0.25s ease-out;
+        }
+        /* Пузыри iOS WhatsApp */
+        .bubble-in {
+            position: relative;
+            background: #FFFFFF;
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.08);
+        }
+        .bubble-out {
+            position: relative;
+            background: #D9FDD3;
+            border-radius: 16px;
+            border-top-right-radius: 4px;
+            box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.08);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-neutral-950 min-h-screen w-full flex flex-col lg:flex-row items-center justify-center lg:gap-6 p-0 sm:p-4 overflow-x-hidden">
+
+    <!-- ==================== IPHONE ЭКРАН WHATSAPP ==================== -->
+    <div id="phoneFrame" class="relative w-full sm:w-[390px] h-[100dvh] sm:h-[844px] sm:max-h-[94dvh] bg-[#F6F6F6] sm:rounded-[48px] sm:shadow-[0_25px_70px_rgba(0,0,0,0.65)] sm:ring-[10px] sm:ring-neutral-800 flex flex-col overflow-hidden shrink-0">
+
+        <!-- 1. ВЕРХНИЙ СТАТУС-БАР iOS -->
+        <div class="bg-[#F6F6F6]/95 backdrop-blur-md px-6 pt-3 pb-1.5 flex items-center justify-between text-black select-none shrink-0 z-20">
+            <span id="statusBarTime" class="text-[15px] font-semibold tracking-tight">15:44</span>
+            <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-3.5" viewBox="0 0 18 12" fill="currentColor">
+                    <rect x="0" y="8" width="3" height="4" rx="1"/>
+                    <rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>
+                    <rect x="9" y="3" width="3" height="9" rx="1"/>
+                    <rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/>
+                </svg>
+                <svg class="w-4 h-3.5" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M2 6.5C7.5 1.8 16.5 1.8 22 6.5"/>
+                    <path d="M5.8 10.6C9.3 7.5 14.7 7.5 18.2 10.6"/>
+                    <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/>
+                </svg>
+                <div class="flex items-center gap-0.5">
+                    <div class="w-[26px] h-[13px] rounded-[4px] border border-black/35 p-[1px] flex items-center justify-center relative bg-black">
+                        <span class="text-[9px] font-bold text-white leading-none">75</span>
+                    </div>
+                    <div class="w-[1.5px] h-[4.5px] bg-black/40 rounded-r-full"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. ШАПКА ЧАТА WHATSAPP -->
+        <header class="bg-[#F6F6F6]/95 backdrop-blur-md border-b border-black/10 px-2.5 py-2 flex items-center justify-between shrink-0 z-20">
+            <div class="flex items-center gap-2 min-w-0">
+                <button onclick="toggleMobileSettings()" title="Settings" class="p-1 -ml-1 text-black active:opacity-50 transition">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+
+                <!-- Аватар Jessica -->
+                <div onclick="document.getElementById('avatarUploadInput').click()" title="Click to change Jessica's photo"
+                     class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-tr from-rose-300 via-pink-200 to-amber-200 shrink-0 ring-1 ring-black/10 flex items-center justify-center cursor-pointer">
+                    <img id="contactAvatarImg"
+                         src="https://cdn.imagetourls.com/uploads/tyImg/efYoqsnz.png"
+                         alt="Jessica"
+                         onerror="this.style.display='none'; document.getElementById('avatarFallback').style.display='flex';"
+                         class="w-full h-full object-cover">
+                    <span id="avatarFallback" class="hidden w-full h-full items-center justify-center text-sm font-bold text-rose-800">J</span>
+                </div>
+
+                <!-- Имя и статус -->
+                <div class="min-w-0 leading-tight">
+                    <div id="contactNameDisplay" class="text-[16px] font-semibold text-black truncate">Jessica</div>
+                    <div id="contactStatus" class="text-[12px] text-[#7A7A7E] truncate transition-colors">online</div>
+                </div>
+            </div>
+
+            <!-- Иконки видеозвонка и звонка -->
+            <div class="flex items-center gap-4 pr-1.5 text-black shrink-0">
+                <button onclick="showToast('Video call is unavailable in preview')" class="p-1 active:opacity-50">
+                    <svg class="w-[23px] h-[23px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/>
+                        <path d="M16 10.2l5-3v9.6l-5-3"/>
+                    </svg>
+                </button>
+                <button onclick="showToast('Voice call is unavailable in preview')" class="p-1 active:opacity-50">
+                    <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 3. ОБЛАСТЬ ПЕРЕПИСКИ -->
+        <main id="chatContainer" class="wa-wallpaper flex-1 overflow-y-auto no-scrollbar px-3.5 pt-3 pb-4 flex flex-col gap-2 scroll-smooth">
+            <div class="flex justify-center my-0.5">
+                <span class="bg-white/95 text-[#3B4A54] text-[12px] font-semibold px-3 py-1 rounded-full shadow-sm">
+                    Today
+                </span>
+            </div>
+
+            <div class="flex justify-center mb-2">
+                <div class="bg-[#FFEECD]/95 text-[#3B301E] text-[12.5px] leading-[1.38] text-center px-3.5 py-2.5 rounded-xl max-w-[88%] shadow-[0_1px_1px_rgba(0,0,0,0.06)]">
+                    <span class="inline-flex items-center align-middle mr-1 -mt-0.5">
+                        <svg class="w-3 h-3 text-[#3B301E]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7z"/>
+                        </svg>
+                    </span>Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them. <span class="font-semibold">Learn more</span>
+                </div>
+            </div>
+
+            <!-- Список сообщений -->
+            <div id="messagesList" class="flex flex-col gap-2"></div>
+        </main>
+
+        <!-- 4. НИЖНЯЯ ПАНЕЛЬ ВВОДА iOS WHATSAPP -->
+        <footer class="bg-[#F6F6F6] border-t border-black/10 px-2.5 pt-2 pb-1.5 shrink-0 z-20">
+            <div class="flex items-center gap-2">
+                <button onclick="document.getElementById('videoUploadInput').click()" title="Upload custom MP4" class="p-1 text-black active:opacity-50 shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                </button>
+
+                <div class="flex-1 bg-white border border-black/15 rounded-full px-3.5 py-1.5 flex items-center gap-2 min-h-[36px]">
+                    <input id="messageInput"
+                           type="text"
+                           placeholder=""
+                           autocomplete="off"
+                           oninput="updateInputControls()"
+                           onkeydown="if(event.key==='Enter') sendManualMessage()"
+                           class="w-full bg-transparent text-[15.5px] text-black outline-none placeholder:text-neutral-400">
+                    <svg class="w-5 h-5 text-black/75 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15.5 3H8.5C5.46 3 3 5.46 3 8.5v7C3 18.54 5.46 21 8.5 21h4.17c.8 0 1.56-.32 2.12-.88l5.33-5.33c.56-.56.88-1.32.88-2.12V8.5C21 5.46 18.54 3 15.5 3z"/>
+                        <path d="M14 20.5V16a2 2 0 0 1 2-2h4.5"/>
+                    </svg>
+                </div>
+
+                <button id="cameraBtn" onclick="document.getElementById('videoUploadInput').click()" class="p-1 text-black active:opacity-50 shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                </button>
+
+                <button id="sendOrMicBtn" onclick="sendManualMessage()" class="w-9 h-9 rounded-full bg-[#1DAB61] text-white flex items-center justify-center shrink-0 active:scale-95 transition shadow-sm">
+                    <svg id="micIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="22"/>
+                    </svg>
+                    <svg id="sendIcon" class="w-4 h-4 hidden translate-x-[1px]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex justify-center pt-3 pb-0.5">
+                <div class="w-[134px] h-[5px] bg-black rounded-full"></div>
+            </div>
+        </footer>
+
+        <!-- ==================== ПОЛНОЭКРАННЫЙ ВИДЕОПЛЕЕР ==================== -->
+        <div id="videoModal" class="hidden absolute inset-0 z-50 bg-black flex flex-col">
+            <!-- Верхняя панель плеера -->
+            <div class="absolute top-0 inset-x-0 z-30 bg-gradient-to-b from-black/85 via-black/40 to-transparent pt-10 pb-5 px-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-3">
+                    <button onclick="closeVideoPlayer(true)" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-90 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                    <div class="leading-tight">
+                        <div id="playerSenderName" class="text-[15px] font-semibold">Jessica</div>
+                        <div id="playerTimestamp" class="text-[12px] text-white/75">Today, 15:44</div>
+                    </div>
+                </div>
+                <button id="muteBtn" onclick="toggleMute()" class="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-90 transition">
+                    <svg id="volOnIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <svg id="volOffIcon" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Область видео -->
+            <div onclick="togglePlayPause()" class="flex-1 relative flex items-center justify-center bg-black overflow-hidden cursor-pointer">
+                <video id="realVideoEl" class="w-full h-full object-contain" playsinline webkit-playsinline preload="auto"></video>
+
+                <!-- Запасной анимированный холст (если внешняя ссылка временно недоступна) -->
+                <canvas id="fallbackCanvas" class="hidden w-full h-full object-cover"></canvas>
+
+                <!-- Центральная кнопка Play при паузе -->
+                <div id="centerPlayOverlay" class="hidden absolute inset-0 flex items-center justify-center bg-black/25">
+                    <div class="w-16 h-16 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white border border-white/25">
+                        <svg class="w-8 h-8 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижняя панель управления видео -->
+            <div id="videoControlsBar" class="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/85 via-black/45 to-transparent pt-8 pb-7 px-4 space-y-2">
+                <div class="flex items-center gap-3 text-white">
+                    <button onclick="togglePlayPause()" class="w-8 h-8 flex items-center justify-center shrink-0">
+                        <svg id="playBarIcon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <svg id="pauseBarIcon" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                        </svg>
+                    </button>
+                    <span id="currentTimeLabel" class="text-[12px] font-mono w-9 text-right">0:00</span>
+                    <input id="videoSeekBar" type="range" min="0" max="100" value="0" step="0.1"
+                           oninput="seekVideo(this.value)"
+                           class="flex-1 accent-[#1DAB61] h-1 bg-white/30 rounded-lg cursor-pointer">
+                    <span id="totalTimeLabel" class="text-[12px] font-mono w-9">0:05</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Всплывающее уведомление -->
+        <div id="toastBox" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute bottom-24 left-1/2 -translate-x-1/2 z-50 bg-black/80 text-white text-xs font-medium px-3.5 py-2 rounded-full whitespace-nowrap shadow-lg">
+            Notification
+        </div>
+    </div>
+
+    <!-- ==================== ПАНЕЛЬ НАСТРОЕК СЦЕНЫ ==================== -->
+    <aside id="settingsPanel" class="hidden lg:flex flex-col w-full sm:w-[340px] bg-neutral-900 text-neutral-100 rounded-3xl p-5 border border-white/10 shadow-2xl gap-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-base font-semibold text-white">Настройки сцены</h2>
+                <p class="text-xs text-emerald-400 font-medium">● Авто-луп активен (1.0с)</p>
+            </div>
+            <button onclick="toggleCleanMode()" class="text-xs bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-full transition">
+                🎥 Чистый экран
+            </button>
+        </div>
+
+        <!-- Загрузка видео -->
+        <div class="space-y-2 pt-2 border-t border-white/10">
+            <label class="text-xs font-medium text-neutral-300 block">Видео от Jessica (MP4)</label>
+            <input id="videoUploadInput" type="file" accept="video/mp4,video/quicktime,video/*" class="hidden" onchange="handleLocalVideoUpload(event)">
+            <button onclick="document.getElementById('videoUploadInput').click()" class="w-full bg-[#1DAB61] hover:bg-[#199957] text-white text-xs font-semibold py-2.5 px-3 rounded-xl transition text-left flex items-center justify-between shadow-lg shadow-emerald-950/40">
+                <span id="uploadBtnLabel">🎬 Загрузить свой MP4 с устройства</span>
+                <span>→</span>
+            </button>
+
+            <div class="flex gap-1.5">
+                <input id="videoUrlInput" type="text"
+                       value="https://d.uguu.se/olCbsuBznABm.mp4"
+                       placeholder="Прямая ссылка на MP4..."
+                       class="flex-1 bg-neutral-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#1DAB61]">
+                <button onclick="applyVideoUrlFromInput()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-medium px-3 py-2 rounded-xl transition shrink-0">
+                    OK
+                </button>
+            </div>
+            <p id="videoStatusHint" class="text-[11px] text-neutral-400 leading-snug">
+                Загружается видео по ссылке...
+            </p>
+        </div>
+
+        <!-- Аватар и имя -->
+        <div class="space-y-2 pt-1 border-t border-white/10">
+            <label class="text-xs font-medium text-neutral-300 block">Контакт</label>
+            <input id="avatarUploadInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+            <div class="flex gap-2">
+                <input id="contactNameInput" type="text" value="Jessica" oninput="updateContactName(this.value)"
+                       class="flex-1 bg-neutral-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#1DAB61]">
+                <button onclick="document.getElementById('avatarUploadInput').click()" class="bg-white/10 hover:bg-white/15 text-xs px-3 py-2 rounded-xl transition shrink-0">
+                    📷 Фото
+                </button>
+            </div>
+        </div>
+
+        <!-- Переключатели -->
+        <div class="space-y-2.5 pt-1 border-t border-white/10">
+            <div class="flex items-center justify-between">
+                <span class="text-xs text-neutral-300">Заблюрить превью видео в чате</span>
+                <button id="blurToggleBtn" onclick="toggleBlurSetting()" class="w-11 h-6 rounded-full bg-[#1DAB61] relative transition-colors">
+                    <span id="blurToggleKnob" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-white transition-all shadow"></span>
+                </button>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-xs text-neutral-300">Авто-открытие видео в лупе</span>
+                <button id="autoOpenToggleBtn" onclick="toggleAutoOpenSetting()" class="w-11 h-6 rounded-full bg-[#1DAB61] relative transition-colors">
+                    <span id="autoOpenToggleKnob" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-white transition-all shadow"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Кнопка ручного перезапуска -->
+        <button onclick="runLoopCycle()" class="w-full bg-white/10 hover:bg-white/15 text-neutral-200 text-xs font-medium py-2 rounded-xl transition">
+            ↻ Перезапустить диалог
+        </button>
+    </aside>
+
+    <!-- Кнопка возврата панели в режиме «Чистый экран» -->
+    <button id="showSettingsFloatingBtn" onclick="toggleCleanMode()" class="hidden fixed bottom-4 right-4 z-40 bg-black/75 hover:bg-black text-white text-xs font-medium px-3.5 py-2 rounded-full border border-white/15 backdrop-blur-md shadow-lg">
+        ⚙ Настройки
+    </button>
+
+    <script>
+        /* =========================================================
+           СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+           ========================================================= */
+        const DEFAULT_VIDEO_URL = 'https://d.uguu.se/olCbsuBznABm.mp4';
+
+        const state = {
+            contactName: 'Jessica',
+            blurEnabled: true,
+            autoOpenVideoInLoop: true,
+            autoLoopPlayback: false,
+            postVideoPending: false,
+            videoUrl: DEFAULT_VIDEO_URL,
+            videoLoaded: false,
+            videoDuration: '0:05',
+            isPlaying: false,
+            isMuted: false,
+            cleanMode: false,
+            timers: [],
+            fallbackRaf: null,
+            fallbackStartTime: 0
+        };
+
+        // DOM элементы
+        const chatContainer = document.getElementById('chatContainer');
+        const messagesList = document.getElementById('messagesList');
+        const contactStatus = document.getElementById('contactStatus');
+        const messageInput = document.getElementById('messageInput');
+        const micIcon = document.getElementById('micIcon');
+        const sendIcon = document.getElementById('sendIcon');
+        const cameraBtn = document.getElementById('cameraBtn');
+
+        const videoModal = document.getElementById('videoModal');
+        const realVideoEl = document.getElementById('realVideoEl');
+        const fallbackCanvas = document.getElementById('fallbackCanvas');
+        const centerPlayOverlay = document.getElementById('centerPlayOverlay');
+        const playBarIcon = document.getElementById('playBarIcon');
+        const pauseBarIcon = document.getElementById('pauseBarIcon');
+        const volOnIcon = document.getElementById('volOnIcon');
+        const volOffIcon = document.getElementById('volOffIcon');
+        const currentTimeLabel = document.getElementById('currentTimeLabel');
+        const totalTimeLabel = document.getElementById('totalTimeLabel');
+        const videoSeekBar = document.getElementById('videoSeekBar');
+        const videoStatusHint = document.getElementById('videoStatusHint');
+
+        /* =========================================================
+           ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+           ========================================================= */
+        function schedule(fn, delay) {
+            const id = setTimeout(fn, delay);
+            state.timers.push(id);
+            return id;
+        }
+
+        function clearAllTimers() {
+            state.timers.forEach(id => clearTimeout(id));
+            state.timers = [];
+        }
+
+        function scrollToBottom() {
+            requestAnimationFrame(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            });
+        }
+
+        function getTimeString() {
+            return '15:44';
+        }
+
+        function formatSeconds(sec) {
+            if (!isFinite(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(text) {
+            const box = document.getElementById('toastBox');
+            box.textContent = text;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+            clearTimeout(box._hideTimer);
+            box._hideTimer = setTimeout(() => {
+                box.classList.remove('opacity-100');
+                box.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function updateInputControls() {
+            const hasText = messageInput.value.trim().length > 0;
+            micIcon.classList.toggle('hidden', hasText);
+            sendIcon.classList.toggle('hidden', !hasText);
+            cameraBtn.classList.toggle('hidden', hasText);
+        }
+
+        /* =========================================================
+           РЕНДЕР СООБЩЕНИЙ
+           ========================================================= */
+        function addTextMessage(text, isOutgoing, timeStr) {
+            const wrap = document.createElement('div');
+            wrap.className = `flex ${isOutgoing ? 'justify-end' : 'justify-start'} msg-animate`;
+
+            const checksSvg = isOutgoing ? `
+                <svg class="w-[15px] h-[15px] text-[#34B7F1] inline-block ml-0.5 -mb-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1.5 12.5l4.5 4.5 9-9"/>
+                    <path d="M8.5 12.5l4.5 4.5 9-9"/>
+                </svg>
+            ` : '';
+
+            wrap.innerHTML = `
+                <div class="${isOutgoing ? 'bubble-out' : 'bubble-in'} max-w-[78%] px-3 pt-1.5 pb-1.5 text-[15.5px] leading-[1.32] text-[#111B21]">
+                    <span class="break-words">${escapeHtml(text)}</span>
+                    <span class="inline-flex items-center float-right ml-2.5 mt-1.5 text-[11px] text-[#667781] select-none leading-none">
+                        ${timeStr}${checksSvg}
+                    </span>
+                </div>
+            `;
+            messagesList.appendChild(wrap);
+            scrollToBottom();
+        }
+
+        function addVideoMessage(timeStr) {
+            const wrap = document.createElement('div');
+            wrap.className = 'flex justify-start msg-animate';
+            const blurClass = state.blurEnabled ? 'blur-[14px] scale-110' : '';
+
+            wrap.innerHTML = `
+                <div id="videoBubbleCard" class="bubble-in p-1 max-w-[245px] w-[245px] cursor-pointer group active:scale-[0.98] transition-transform" onclick="openVideoPlayer(false)">
+                    <div class="relative w-full h-[310px] rounded-[13px] overflow-hidden bg-gradient-to-br from-rose-900 via-purple-900 to-slate-900">
+                        <video id="chatVideoThumb"
+                               src="${state.videoUrl}#t=0.1"
+                               muted
+                               playsinline
+                               webkit-playsinline
+                               preload="metadata"
+                               class="w-full h-full object-cover transition-all duration-300 pointer-events-none ${blurClass}"></video>
+
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/15 transition"></div>
+
+                        <!-- Кнопка Play по центру -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-14 h-14 rounded-full bg-black/55 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition">
+                                <svg class="w-7 h-7 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Нижняя панель: камера + длительность + время -->
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-2.5 pt-6 pb-2 flex items-center justify-between text-white text-[11px] font-medium select-none">
+                            <div class="flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                                </svg>
+                                <span id="chatVideoDuration">${state.videoDuration}</span>
+                            </div>
+                            <span>${timeStr}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            messagesList.appendChild(wrap);
+            scrollToBottom();
+        }
+
+        /* =========================================================
+           БЕСКОНЕЧНЫЙ АВТО-ЛУП (ИГРИВЫЙ СЦЕНАРИЙ, ИНТЕРВАЛ 1 СЕК)
+           ========================================================= */
+        function runPostVideoSequence() {
+            if (!state.postVideoPending) return;
+            state.postVideoPending = false;
+
+            const t = getTimeString();
+
+            // Her: Heree 😌💕 (+1с)
+            schedule(() => {
+                addTextMessage('Heree 😌💕', false, t);
+            }, 1000);
+
+            // You: Okaaay 👀 (+1с)
+            schedule(() => {
+                addTextMessage('Okaaay 👀', true, t);
+            }, 2000);
+
+            // You: I wasn’t ready for that 🤭 (+1с)
+            schedule(() => {
+                addTextMessage('I wasn’t ready for that 🤭', true, t);
+            }, 3000);
+
+            // Пауза в конце переписки и перезапуск лупа
+            schedule(() => {
+                runLoopCycle();
+            }, 5500);
+        }
+
+        function runLoopCycle() {
+            clearAllTimers();
+            closeVideoPlayer(false);
+            messagesList.innerHTML = '';
+            contactStatus.textContent = 'online';
+            state.postVideoPending = true;
+
+            const t = getTimeString();
+
+            // 1. You: Hey, princess 👀✨
+            schedule(() => {
+                addTextMessage('Hey, princess 👀✨', true, t);
+            }, 500);
+
+            // 2. Her: Heeyy 😌 what’s up? (+1с)
+            schedule(() => {
+                addTextMessage('Heeyy 😌 what’s up?', false, t);
+            }, 1500);
+
+            // 3. You: Nothing much, just wanted to bother you a little 😏 (+1с)
+            schedule(() => {
+                addTextMessage('Nothing much, just wanted to bother you a little 😏', true, t);
+            }, 2500);
+
+            // 4. Her: Oh really? 😂 What do you want? (+1с)
+            schedule(() => {
+                addTextMessage('Oh really? 😂 What do you want?', false, t);
+            }, 3500);
+
+            // 5. You: Hmm… I wanted to see you 👀 (+1с)
+            schedule(() => {
+                addTextMessage('Hmm… I wanted to see you 👀', true, t);
+            }, 4500);
+
+            // 6. You: Send me a little video 😏 (+1с)
+            schedule(() => {
+                addTextMessage('Send me a little video 😏', true, t);
+            }, 5500);
+
+            // 7. Her: Okayyy 🤭 (+1с)
+            schedule(() => {
+                addTextMessage('Okayyy 🤭', false, t);
+            }, 6500);
+
+            // 8. Присылается видео от Jessica (+1с)
+            schedule(() => {
+                addVideoMessage(t);
+            }, 7500);
+
+            // 9. Автоматически открываем видео (+1с), оно проигрывается полностью, закрывается и диалог продолжается
+            if (state.autoOpenVideoInLoop) {
+                schedule(() => {
+                    const card = document.getElementById('videoBubbleCard');
+                    if (card) card.classList.add('tap-animate');
+                    schedule(() => {
+                        openVideoPlayer(true);
+                    }, 240);
+                }, 8500);
+            } else {
+                // Если авто-открытие выключено — показываем финальные сообщения и повторяем цикл
+                schedule(() => {
+                    runPostVideoSequence();
+                }, 8500);
+            }
+        }
+
+        function sendManualMessage() {
+            const txt = messageInput.value.trim();
+            if (!txt) return;
+            messageInput.value = '';
+            updateInputControls();
+            addTextMessage(txt, true, getTimeString());
+        }
+
+        /* =========================================================
+           ВИДЕОПЛЕЕР (ПРЯМОЙ MP4 + ЗАПАСНОЙ ХОЛСТ)
+           ========================================================= */
+        function preloadVideo(url) {
+            state.videoUrl = url;
+            state.videoLoaded = false;
+            realVideoEl.src = url;
+            realVideoEl.load();
+
+            const thumbEl = document.getElementById('chatVideoThumb');
+            if (thumbEl) {
+                thumbEl.src = `${url}#t=0.1`;
+                thumbEl.load();
+            }
+        }
+
+        realVideoEl.addEventListener('loadedmetadata', () => {
+            state.videoLoaded = true;
+            if (realVideoEl.duration && isFinite(realVideoEl.duration)) {
+                state.videoDuration = formatSeconds(realVideoEl.duration);
+                totalTimeLabel.textContent = state.videoDuration;
+                const durEl = document.getElementById('chatVideoDuration');
+                if (durEl) durEl.textContent = state.videoDuration;
+            }
+            videoStatusHint.textContent = '✅ Видео готово к воспроизведению';
+            videoStatusHint.className = 'text-[11px] text-emerald-400 leading-snug';
+        });
+
+        realVideoEl.addEventListener('error', () => {
+            state.videoLoaded = false;
+            videoStatusHint.textContent = '⚠️ Ссылка недоступна (срок uguu.se истёк). Нажми зелёную кнопку выше и выбери MP4 с устройства!';
+            videoStatusHint.className = 'text-[11px] text-amber-400 leading-snug';
+        });
+
+        function startFallbackCanvas() {
+            stopFallbackCanvas();
+            fallbackCanvas.classList.remove('hidden');
+            realVideoEl.classList.add('hidden');
+
+            const ctx = fallbackCanvas.getContext('2d');
+            const rect = fallbackCanvas.parentElement.getBoundingClientRect();
+            fallbackCanvas.width = rect.width || 390;
+            fallbackCanvas.height = rect.height || 640;
+            state.fallbackStartTime = performance.now();
+
+            function draw(now) {
+                const elapsed = (now - state.fallbackStartTime) / 1000;
+                const w = fallbackCanvas.width;
+                const h = fallbackCanvas.height;
+
+                const grad = ctx.createLinearGradient(0, 0, w, h);
+                const hue1 = (elapsed * 35 + 310) % 360;
+                const hue2 = (elapsed * 35 + 220) % 360;
+                grad.addColorStop(0, `hsl(${hue1}, 70%, 35%)`);
+                grad.addColorStop(1, `hsl(${hue2}, 75%, 18%)`);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Мягкие световые круги
+                for (let i = 0; i < 4; i++) {
+                    const x = w * 0.5 + Math.cos(elapsed * 0.9 + i * 1.6) * (w * 0.28);
+                    const y = h * 0.45 + Math.sin(elapsed * 1.1 + i * 1.3) * (h * 0.22);
+                    const r = 70 + Math.sin(elapsed * 2 + i) * 20;
+                    const rg = ctx.createRadialGradient(x, y, 5, x, y, r);
+                    rg.addColorStop(0, 'rgba(255,255,255,0.28)');
+                    rg.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = rg;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Подсказка в центре
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.font = '600 15px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Video Preview (upload your MP4)', w / 2, h / 2);
+
+                const dur = 5;
+                const cur = elapsed % dur;
+                videoSeekBar.value = (cur / dur) * 100;
+                currentTimeLabel.textContent = formatSeconds(cur);
+                totalTimeLabel.textContent = formatSeconds(dur);
+
+                state.fallbackRaf = requestAnimationFrame(draw);
+            }
+            state.fallbackRaf = requestAnimationFrame(draw);
+
+            // Если это авто-луп на запасном холсте — закрываем через 5 сек и продолжаем переписку
+            if (state.autoLoopPlayback) {
+                schedule(() => {
+                    closeVideoPlayer(false);
+                    runPostVideoSequence();
+                }, 5000);
+            }
+        }
+
+        function stopFallbackCanvas() {
+            if (state.fallbackRaf) {
+                cancelAnimationFrame(state.fallbackRaf);
+                state.fallbackRaf = null;
+            }
+            fallbackCanvas.classList.add('hidden');
+            realVideoEl.classList.remove('hidden');
+        }
+
+        function openVideoPlayer(isAutoTriggered = false) {
+            document.getElementById('playerSenderName').textContent = state.contactName;
+            document.getElementById('playerTimestamp').textContent = `Today, ${getTimeString()}`;
+            videoModal.classList.remove('hidden');
+            state.autoLoopPlayback = isAutoTriggered;
+
+            // Если пользователь кликнул вручную — приостанавливаем таймеры авто-закрытия, пока он сам не закроет
+            if (!isAutoTriggered) {
+                clearAllTimers();
+            }
+
+            if (!state.videoLoaded) {
+                realVideoEl.muted = isAutoTriggered ? true : state.isMuted;
+                syncMuteIcons();
+                realVideoEl.currentTime = 0;
+                const p = realVideoEl.play();
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        stopFallbackCanvas();
+                        state.isPlaying = true;
+                        syncPlayIcons();
+                    }).catch(() => {
+                        startFallbackCanvas();
+                        state.isPlaying = true;
+                        syncPlayIcons();
+                    });
+                } else {
+                    startFallbackCanvas();
+                    state.isPlaying = true;
+                    syncPlayIcons();
+                }
+                return;
+            }
+
+            stopFallbackCanvas();
+            realVideoEl.muted = state.isMuted;
+            realVideoEl.currentTime = 0;
+
+            realVideoEl.play().then(() => {
+                state.isPlaying = true;
+                syncPlayIcons();
+                syncMuteIcons();
+            }).catch(() => {
+                // Политика браузера запретила автоплей со звуком — запускаем без звука, чтобы видео точно шло
+                state.isMuted = true;
+                realVideoEl.muted = true;
+                syncMuteIcons();
+                realVideoEl.play().then(() => {
+                    state.isPlaying = true;
+                    syncPlayIcons();
+                }).catch(() => {
+                    startFallbackCanvas();
+                    state.isPlaying = true;
+                    syncPlayIcons();
+                });
+            });
+        }
+
+        function closeVideoPlayer(continueOrRestartAfterClose = false) {
+            videoModal.classList.add('hidden');
+            state.isPlaying = false;
+            state.autoLoopPlayback = false;
+            realVideoEl.pause();
+            stopFallbackCanvas();
+
+            if (continueOrRestartAfterClose) {
+                if (state.postVideoPending) {
+                    runPostVideoSequence();
+                } else {
+                    schedule(runLoopCycle, 800);
+                }
+            }
+        }
+
+        function togglePlayPause() {
+            if (!fallbackCanvas.classList.contains('hidden')) return;
+            if (realVideoEl.paused) {
+                realVideoEl.play();
+                state.isPlaying = true;
+            } else {
+                realVideoEl.pause();
+                state.isPlaying = false;
+            }
+            syncPlayIcons();
+        }
+
+        function syncPlayIcons() {
+            playBarIcon.classList.toggle('hidden', state.isPlaying);
+            pauseBarIcon.classList.toggle('hidden', !state.isPlaying);
+            centerPlayOverlay.classList.toggle('hidden', state.isPlaying);
+        }
+
+        function syncMuteIcons() {
+            volOnIcon.classList.toggle('hidden', state.isMuted);
+            volOffIcon.classList.toggle('hidden', !state.isMuted);
+        }
+
+        function toggleMute() {
+            state.isMuted = !state.isMuted;
+            realVideoEl.muted = state.isMuted;
+            syncMuteIcons();
+        }
+
+        function seekVideo(percent) {
+            if (realVideoEl.duration) {
+                realVideoEl.currentTime = (percent / 100) * realVideoEl.duration;
+            }
+        }
+
+        realVideoEl.addEventListener('timeupdate', () => {
+            if (!realVideoEl.duration) return;
+            const pct = (realVideoEl.currentTime / realVideoEl.duration) * 100;
+            videoSeekBar.value = pct;
+            currentTimeLabel.textContent = formatSeconds(realVideoEl.currentTime);
+            totalTimeLabel.textContent = formatSeconds(realVideoEl.duration);
+        });
+
+        // После полного окончания видео закрываем плеер и продолжаем финальные сообщения
+        realVideoEl.addEventListener('ended', () => {
+            state.isPlaying = false;
+            syncPlayIcons();
+            if (state.autoLoopPlayback) {
+                state.autoLoopPlayback = false;
+                schedule(() => {
+                    closeVideoPlayer(false);
+                    runPostVideoSequence();
+                }, 250);
+            }
+        });
+
+        /* =========================================================
+           НАСТРОЙКИ И ЗАГРУЗКА ФАЙЛОВ
+           ========================================================= */
+        function handleLocalVideoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            preloadVideo(url);
+            document.getElementById('uploadBtnLabel').textContent = `✅ ${file.name.slice(0, 22)}`;
+            showToast('MP4 видео загружено!');
+            runLoopCycle();
+        }
+
+        function applyVideoUrlFromInput() {
+            const url = document.getElementById('videoUrlInput').value.trim();
+            if (!url) return;
+            preloadVideo(url);
+            showToast('Ссылка обновлена!');
+            runLoopCycle();
+        }
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const img = document.getElementById('contactAvatarImg');
+            img.src = url;
+            img.style.display = 'block';
+            document.getElementById('avatarFallback').style.display = 'none';
+            showToast('Аватар обновлён!');
+        }
+
+        function updateContactName(val) {
+            const clean = val.trim() || 'Jessica';
+            state.contactName = clean;
+            document.getElementById('contactNameDisplay').textContent = clean;
+            document.getElementById('playerSenderName').textContent = clean;
+        }
+
+        function toggleBlurSetting() {
+            state.blurEnabled = !state.blurEnabled;
+            const btn = document.getElementById('blurToggleBtn');
+            const knob = document.getElementById('blurToggleKnob');
+            const thumb = document.getElementById('chatVideoThumb');
+
+            btn.classList.toggle('bg-[#1DAB61]', state.blurEnabled);
+            btn.classList.toggle('bg-neutral-600', !state.blurEnabled);
+            knob.classList.toggle('right-0.5', state.blurEnabled);
+            knob.classList.toggle('left-0.5', !state.blurEnabled);
+            if (thumb) {
+                thumb.classList.toggle('blur-[14px]', state.blurEnabled);
+                thumb.classList.toggle('scale-110', state.blurEnabled);
+            }
+        }
+
+        function toggleAutoOpenSetting() {
+            state.autoOpenVideoInLoop = !state.autoOpenVideoInLoop;
+            const btn = document.getElementById('autoOpenToggleBtn');
+            const knob = document.getElementById('autoOpenToggleKnob');
+
+            btn.classList.toggle('bg-[#1DAB61]', state.autoOpenVideoInLoop);
+            btn.classList.toggle('bg-neutral-600', !state.autoOpenVideoInLoop);
+            knob.classList.toggle('right-0.5', state.autoOpenVideoInLoop);
+            knob.classList.toggle('left-0.5', !state.autoOpenVideoInLoop);
+            runLoopCycle();
+        }
+
+        function toggleCleanMode() {
+            state.cleanMode = !state.cleanMode;
+            const panel = document.getElementById('settingsPanel');
+            const floatBtn = document.getElementById('showSettingsFloatingBtn');
+
+            if (state.cleanMode) {
+                panel.classList.add('hidden');
+                panel.classList.remove('lg:flex', 'flex');
+                floatBtn.classList.remove('hidden');
+            } else {
+                panel.classList.remove('hidden');
+                panel.classList.add('lg:flex', 'flex');
+                floatBtn.classList.add('hidden');
+            }
+        }
+
+        function toggleMobileSettings() {
+            const panel = document.getElementById('settingsPanel');
+            panel.classList.toggle('hidden');
+            panel.classList.toggle('flex');
+        }
+
+        // Автоматический запуск бесконечного лупа при открытии
+        window.onload = function () {
+            preloadVideo(state.videoUrl);
+            runLoopCycle();
+        };
+    </script>
+</body>
+</html>
